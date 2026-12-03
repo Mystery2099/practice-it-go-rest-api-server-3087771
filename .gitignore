@@ -2,3 +2,14 @@
 node_modules
 .tmp
 npm-debug.log
+
+# Local IDE settings and build output
+.idea/
+/bin/
+/coverage.out
+*.test
+
+# Temporary SQLite files
+practiceit.db-journal
+practiceit.db-shm
+practiceit.db-wal

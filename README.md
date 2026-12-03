@@ -5,6 +5,39 @@ This is the repository for the LinkedIn Learning course Practice It: Go Rest API
 
 Go is one of the hottest programming languages today. Familiarity with it empowers you to go after a job or project that uses Go as its programming language. In this course, instructor Martine Moses goes over golang basics, such as project layout, creating Go modules, and importing your own libraries and modules or third-party libraries and modules. She also shows you the processes for creating a rest server, creating routers and handlers, and working with a database.<br><br>This course is integrated with GitHub Codespaces, an instant cloud developer environment that offers all the functionality of your favorite IDE without the need for any local machine setup. With GitHub Codespaces, you can get hands-on practice from any machine, at any time—all while using a tool that you’ll likely encounter in the workplace. Check out the [Using GitHub Codespaces with this course][gcs-video-url] video to learn how to get started.
 
+## Local development
+
+Open this repository folder directly in GoLand or your preferred editor. Docker and GitHub Codespaces are optional; the `.devcontainer` folder is only used when opening a development container.
+
+Install Go from [go.dev](https://go.dev/doc/install), then check that your terminal can find it:
+
+```sh
+go version
+```
+
+The original container used Go 1.18. A current stable Go release can be used locally. Use your locally installed Go SDK in the editor, and let Go use its default GOPATH instead of the container's `/go` path.
+
+### Starting the exercises
+
+This starting checkout contains `practiceit.db` but no Go source files or `go.mod`. There is no server to start yet. Follow the course exercises to create the module and application, using the module name shown in the lesson so that your imports match. See the [official Go setup tutorial](https://go.dev/doc/tutorial/getting-started) for how module initialization works.
+
+Once the exercise has a `go.mod` and a runnable `main` package in the repository root, run these commands from this folder:
+
+```sh
+go mod download
+go run .
+```
+
+If a lesson puts its `main` package in a subfolder, run that package instead. In GoLand, set the run configuration's working directory to the repository root so that relative paths to `practiceit.db` resolve correctly.
+
+Use `http://localhost:<port>` to reach the server, replacing `<port>` with the port used by the exercise. Local development does not require Codespaces port forwarding. Stop the server with Ctrl+C.
+
+### Database
+
+`practiceit.db` is a SQLite database file. Keep it in the repository root; no separate database service is needed. If a later exercise uses a SQLite driver that requires CGO, enable CGO and install a C compiler. On Fedora, install the compiler with `sudo dnf install gcc`; on Ubuntu or Debian, use `sudo apt install build-essential`.
+
+The Go module, dependencies, and challenge code are created as part of the lessons. Compiler errors or unfinished handlers in an exercise still need to be addressed as part of that exercise.
+
 ## Instructions
 This repository has branches for each of the videos in the course. You can use the branch pop up menu in github to switch to a specific branch and take a look at the course at that stage, or you can add `/tree/BRANCH_NAME` to the URL to go to the branch you want to access.
 
