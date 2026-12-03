@@ -17,6 +17,13 @@ func (dimensions Dimension) Volume() int {
 }
 
 func main() {
-	dimensions := Dimension{10, 5, 6}
-	fmt.Println("area:", dimensions.Area(), "volume:", dimensions.Volume())
+	x, y := 5, 10
+	n := &x
+	fmt.Println(*n)
+	*n = 50
+	fmt.Println(x)
+
+	t := &y
+	*t = *t + 30
+	fmt.Println(*t)
 }
