@@ -8,22 +8,20 @@ type Dimension struct {
 	height int
 }
 
-func (dimensions Dimension) Area() int {
-	return dimensions.length * dimensions.width
+func (d *Dimension) Area() int {
+	d.height = 8
+	return d.length * d.width
 }
 
-func (dimensions Dimension) Volume() int {
-	return dimensions.length * dimensions.width * dimensions.height
+func (d Dimension) Volume() int {
+	d.height = 6
+	return d.length * d.width * d.height
 }
 
 func main() {
-	x, y := 5, 10
-	n := &x
-	fmt.Println(*n)
-	*n = 50
-	fmt.Println(x)
-
-	t := &y
-	*t = *t + 30
-	fmt.Println(*t)
+	d := Dimension{length: 10, width: 5, height: 6}
+	fmt.Println(d.Area())
+	fmt.Println(d)
+	fmt.Println(d.Volume())
+	fmt.Println(d)
 }
