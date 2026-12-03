@@ -2,14 +2,21 @@ package main
 
 import "fmt"
 
-func dimensions(length, width, height int) (area int, volume int) {
-	area = length * width
-	volume = length * width * height
+type Dimension struct {
+	length int
+	width  int
+	height int
+}
 
-	return
+func (dimensions Dimension) Area() int {
+	return dimensions.length * dimensions.width
+}
+
+func (dimensions Dimension) Volume() int {
+	return dimensions.length * dimensions.width * dimensions.height
 }
 
 func main() {
-	area, volume := dimensions(5, 5, 5)
-	fmt.Println("area:", area, "volume:", volume)
+	dimensions := Dimension{10, 5, 6}
+	fmt.Println("area:", dimensions.Area(), "volume:", dimensions.Volume())
 }
