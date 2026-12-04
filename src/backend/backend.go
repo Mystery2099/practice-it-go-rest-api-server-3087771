@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"encoding/json/v2"
 	"fmt"
+	"io/ioutil"
 	"log"
 	"net/http"
 	"strconv"
@@ -35,6 +36,7 @@ func (a *App) Initialize() {
 func (a *App) initializeRoutes() {
 	a.Router.HandleFunc("/products", a.allProducts).Methods("GET")
 	a.Router.HandleFunc("/product/{id}", a.fetchProduct).Methods("GET")
+	a.Router.HandleFunc("/product/", a.newProducts).Methods("POST")
 }
 
 func (a *App) allProducts(w http.ResponseWriter, r *http.Request) {
@@ -68,6 +70,22 @@ func (a *App) Run() {
 	fmt.Println("Server started and listening on port ", a.Port)
 	log.Fatal(http.ListenAndServe(a.Port, a.Router))
 
+}
+
+func (a *App) newProducts(w http.ResponseWriter, request *http.Request) {
+	requestBody, _ := ioutil.ReadAll(request.Body)
+	var p product
+	json.Unmarshal(requestBody, &p)
+
+	err := p.createProduct(a.db)
+
+	if err != nil {
+		fmt.Printf("getProduct error: %s\n", err.Error())
+		respondWithError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	respondWithJSON(w, http.StatusOK, p)
 }
 
 // Helper functions
