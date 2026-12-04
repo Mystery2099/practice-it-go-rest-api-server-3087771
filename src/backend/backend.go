@@ -5,11 +5,14 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+
+	"github.com/gorilla/mux"
 )
 
 type App struct {
-	db   *sql.DB
-	Port string
+	db     *sql.DB
+	Port   string
+	Router *mux.Router
 }
 
 func helloWorld(w http.ResponseWriter, r *http.Request) {
@@ -17,15 +20,21 @@ func helloWorld(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) Initialize() {
-	var err error
-	a.db, err = sql.Open("sqlite3", "../../practiceit.db")
+	db, err := sql.Open("sqlite3", "../../practiceit.db")
 	if err != nil {
 		log.Fatal(err.Error())
 	}
+
+	a.db = db
+	a.Router = mux.NewRouter()
+	a.initializeRoutes()
+}
+
+func (a *App) initializeRoutes() {
+	a.Router.HandleFunc("/", helloWorld)
 }
 
 func (a *App) Run() {
-	http.HandleFunc("/", helloWorld)
 	fmt.Println("Server started and listening on port ", a.Port)
-	log.Fatal(http.ListenAndServe(a.Port, nil))
+	log.Fatal(http.ListenAndServe(a.Port, a.Router))
 }
