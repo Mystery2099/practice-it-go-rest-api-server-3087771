@@ -37,6 +37,11 @@ func (a *App) initializeRoutes() {
 	a.Router.HandleFunc("/products", a.allProducts).Methods("GET")
 	a.Router.HandleFunc("/product/{id}", a.fetchProduct).Methods("GET")
 	a.Router.HandleFunc("/product/", a.newProducts).Methods("POST")
+
+	a.Router.HandleFunc("/orders", a.allOrders).Methods("GET")
+	a.Router.HandleFunc("/order/{id}", a.fetchOrder).Methods("GET")
+	a.Router.HandleFunc("/orders/", a.newOrder).Methods("POST")
+	a.Router.HandleFunc("/orderitems/", a.newOrderItems).Methods("POST")
 }
 
 func (a *App) allProducts(w http.ResponseWriter, r *http.Request) {
@@ -86,6 +91,76 @@ func (a *App) newProducts(w http.ResponseWriter, request *http.Request) {
 	}
 
 	respondWithJSON(w, http.StatusOK, p)
+}
+
+func (a *App) allOrders(w http.ResponseWriter, r *http.Request) {
+	orders, err := getOrders(a.db)
+	if err != nil {
+		fmt.Printf("allOrders error: %s\n", err.Error())
+		respondWithError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	respondWithJSON(w, http.StatusOK, orders)
+}
+
+func (a *App) fetchOrder(w http.ResponseWriter, r *http.Request) {
+	vars := mux.Vars(r)
+	id := vars["id"]
+
+	var o order
+	o.ID, _ = strconv.Atoi(id)
+	err := o.getOrder(a.db)
+	if err != nil {
+		fmt.Printf("getOrder error: %s\n", err.Error())
+		respondWithError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	respondWithJSON(w, http.StatusOK, o)
+}
+
+func (a *App) newOrder(w http.ResponseWriter, request *http.Request) {
+	requestBody, _ := ioutil.ReadAll(request.Body)
+	var o order
+	json.Unmarshal(requestBody, &o)
+	err := o.createOrder(a.db)
+	if err != nil {
+		fmt.Printf("createOrder error: %s\n", err.Error())
+		respondWithError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+
+	for _, item := range o.Items {
+		var oi = item
+		oi.OrderID = o.ID
+		err := oi.createOrderItem(a.db)
+		if err != nil {
+			fmt.Printf("newOrder, createOrderItem error: %s\n", err.Error())
+			respondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+
+	}
+	respondWithJSON(w, http.StatusOK, o)
+
+}
+
+func (a *App) newOrderItems(w http.ResponseWriter, request *http.Request) {
+	requestBody, _ := ioutil.ReadAll(request.Body)
+	var ois []orderItem
+	json.Unmarshal(requestBody, &ois)
+
+	for _, item := range ois {
+		var oi = item
+		err := oi.createOrderItem(a.db)
+		if err != nil {
+			fmt.Printf("newOrderItems, createOrderItems error: %s\n", err.Error())
+			respondWithError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
+	}
+	respondWithJSON(w, http.StatusOK, ois)
 }
 
 // Helper functions
