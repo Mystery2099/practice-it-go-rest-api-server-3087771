@@ -19,7 +19,7 @@ func getProducts(db *sql.DB) ([]product, error) {
 
 	defer rows.Close()
 
-	products := []product{}
+	var products []product
 
 	for rows.Next() {
 		var p product
