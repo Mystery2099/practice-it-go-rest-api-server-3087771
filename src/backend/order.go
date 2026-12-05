@@ -43,10 +43,13 @@ func getOrders(db *sql.DB) ([]order, error) {
 }
 
 func (o *order) getOrder(db *sql.DB) error {
-	db.QueryRow("SELECT customerName, total, status FROM orders WHERE id = ?", o.ID).Scan(&o.CustomerName, &o.Total, &o.Status)
-	err := o.getOrderItems(db)
+	err := db.QueryRow("SELECT customerName, total, status FROM orders WHERE id = ?", o.ID).Scan(&o.CustomerName, &o.Total, &o.Status)
 	if err != nil {
 		return err
+	}
+	err1 := o.getOrderItems(db)
+	if err1 != nil {
+		return err1
 	}
 	return nil
 }

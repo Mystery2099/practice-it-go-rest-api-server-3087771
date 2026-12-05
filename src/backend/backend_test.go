@@ -2,6 +2,7 @@ package backend_test
 
 import (
 	"bytes"
+	_ "database/sql"
 	"encoding/json/v2"
 	"log"
 	"net/http"
@@ -30,10 +31,10 @@ const tableOrderCreationQuery = `CREATE TABLE IF NOT EXISTS orders(
     total INT NOT NULL,
     status varchar(25) NOT NULL
 )`
-const tableOrderItemCreationQuery = `CREATE TABLE IF NOT EXISTS orders_items(
+const tableOrderItemCreationQuery = `CREATE TABLE IF NOT EXISTS order_items(
     order_id INT NOT NULL PRIMARY KEY,
     product_id INT NOT NULL,
-    quantity INT NOT NULL
+    quantity INT NOT NULL,
     FOREIGN KEY (order_id) references orders(id),
     FOREIGN KEY (product_id) references products(id),
     PRIMARY KEY (order_id, product_id)
