@@ -13,7 +13,7 @@ import (
 )
 
 type App struct {
-	db     *sql.DB
+	Db     *sql.DB
 	Port   string
 	Router *mux.Router
 }
@@ -28,7 +28,7 @@ func (a *App) Initialize() {
 		log.Fatal(err.Error())
 	}
 
-	a.db = db
+	a.Db = db
 	a.Router = mux.NewRouter()
 	a.initializeRoutes()
 }
@@ -45,7 +45,7 @@ func (a *App) initializeRoutes() {
 }
 
 func (a *App) allProducts(w http.ResponseWriter, r *http.Request) {
-	products, err := getProducts(a.db)
+	products, err := getProducts(a.Db)
 	if err != nil {
 		fmt.Printf("Error getting products: %s\n", err.Error())
 		respondWithError(w, http.StatusInternalServerError, err.Error())
@@ -61,7 +61,7 @@ func (a *App) fetchProduct(w http.ResponseWriter, r *http.Request) {
 
 	var p product
 	p.ID, _ = strconv.Atoi(id)
-	err := p.getProduct(a.db)
+	err := p.getProduct(a.Db)
 	if err != nil {
 		fmt.Printf("getProduct error: %s\n", err.Error())
 		respondWithError(w, http.StatusInternalServerError, err.Error())
@@ -82,7 +82,7 @@ func (a *App) newProducts(w http.ResponseWriter, request *http.Request) {
 	var p product
 	json.Unmarshal(requestBody, &p)
 
-	err := p.createProduct(a.db)
+	err := p.createProduct(a.Db)
 
 	if err != nil {
 		fmt.Printf("getProduct error: %s\n", err.Error())
@@ -94,7 +94,7 @@ func (a *App) newProducts(w http.ResponseWriter, request *http.Request) {
 }
 
 func (a *App) allOrders(w http.ResponseWriter, r *http.Request) {
-	orders, err := getOrders(a.db)
+	orders, err := getOrders(a.Db)
 	if err != nil {
 		fmt.Printf("allOrders error: %s\n", err.Error())
 		respondWithError(w, http.StatusInternalServerError, err.Error())
@@ -110,7 +110,7 @@ func (a *App) fetchOrder(w http.ResponseWriter, r *http.Request) {
 
 	var o order
 	o.ID, _ = strconv.Atoi(id)
-	err := o.getOrder(a.db)
+	err := o.getOrder(a.Db)
 	if err != nil {
 		fmt.Printf("getOrder error: %s\n", err.Error())
 		respondWithError(w, http.StatusInternalServerError, err.Error())
@@ -124,7 +124,7 @@ func (a *App) newOrder(w http.ResponseWriter, request *http.Request) {
 	requestBody, _ := ioutil.ReadAll(request.Body)
 	var o order
 	json.Unmarshal(requestBody, &o)
-	err := o.createOrder(a.db)
+	err := o.createOrder(a.Db)
 	if err != nil {
 		fmt.Printf("createOrder error: %s\n", err.Error())
 		respondWithError(w, http.StatusInternalServerError, err.Error())
@@ -134,7 +134,7 @@ func (a *App) newOrder(w http.ResponseWriter, request *http.Request) {
 	for _, item := range o.Items {
 		var oi = item
 		oi.OrderID = o.ID
-		err := oi.createOrderItem(a.db)
+		err := oi.createOrderItem(a.Db)
 		if err != nil {
 			fmt.Printf("newOrder, createOrderItem error: %s\n", err.Error())
 			respondWithError(w, http.StatusInternalServerError, err.Error())
@@ -153,7 +153,7 @@ func (a *App) newOrderItems(w http.ResponseWriter, request *http.Request) {
 
 	for _, item := range ois {
 		var oi = item
-		err := oi.createOrderItem(a.db)
+		err := oi.createOrderItem(a.Db)
 		if err != nil {
 			fmt.Printf("newOrderItems, createOrderItems error: %s\n", err.Error())
 			respondWithError(w, http.StatusInternalServerError, err.Error())
