@@ -155,6 +155,96 @@ func addProducts(count int) {
 	}
 }
 
+func TestGetNonExistentOrder(t *testing.T) {
+	clearOrderTable()
+	req, _ := http.NewRequest("GET", "/order/11", nil)
+	response := executeRequest(req)
+
+	checkResponseCode(t, http.StatusInternalServerError, response.Code)
+
+	var m map[string]string
+	json.Unmarshal(response.Body.Bytes(), &m)
+	if m["error"] != "sql: no rows in result set" {
+		t.Errorf("Expected the 'error' key of the response to be set to 'sql:no rows in result set'. Got '%s'", m["error"])
+	}
+}
+
+func TestCreateOrder(t *testing.T) {
+	clearOrderTable()
+
+	payload := []byte(`{"CustomerName":"CustomerTest", "total":1, "status":"testing"}`)
+
+	req, _ := http.NewRequest("POST", "/orders", bytes.NewBuffer(payload))
+	response := executeRequest(req)
+
+	checkResponseCode(t, http.StatusOK, response.Code)
+
+	var m map[string]interface{}
+	json.Unmarshal(response.Body.Bytes(), &m)
+
+	if m["customerName"] != "CustomerTest" {
+		t.Errorf("Expected customerName to be 'CustomerTest'. Got '%v'", m["customerName"])
+	}
+	if m["total"] != 1.0 {
+		t.Errorf("Expected total to be '1'. Got '%v'", m["total"])
+	}
+	if m["status"] != "testing" {
+		t.Errorf("Expected status to be 'testing'. Got '%v'", m["status"])
+	}
+	if m["id"] != 1.0 {
+		t.Errorf("Expected id to be '1'. Got '%v'", m["id"])
+	}
+}
+
+func TestGetOrder(t *testing.T) {
+	clearOrderTable()
+	addOrders(1)
+	req, _ := http.NewRequest("GET", "/order/1", nil)
+	response := executeRequest(req)
+	checkResponseCode(t, http.StatusOK, response.Code)
+}
+
+func addOrders(count int) {
+	if count < 1 {
+		count = 1
+	}
+	for i := 0; i < count; i++ {
+		a.Db.Exec(
+			"insert into orders(customerName, total, status) values(?, ?, ?)",
+			"Customer"+strconv.Itoa(i),
+			i,
+			"test"+strconv.Itoa(i),
+		)
+	}
+}
+
+func TestCreateOrderItem(t *testing.T) {
+	clearOrderItemTable()
+
+	addProducts(1)
+	addOrders(1)
+
+	payload := []byte(`{"group_id":1, "product_id":1, "quantity":1}`)
+
+	req, _ := http.NewRequest("POST", "/ordersitems", bytes.NewBuffer(payload))
+	response := executeRequest(req)
+
+	checkResponseCode(t, http.StatusOK, response.Code)
+
+	var m map[string]interface{}
+	json.Unmarshal(response.Body.Bytes(), &m)
+
+	if m["order_id"] != 1.0 {
+		t.Errorf("Expected order_id to be '1'. Got '%v'", m["order_id"])
+	}
+	if m["product_id"] != 1.0 {
+		t.Errorf("Expected product_id to be '1'. Got '%v'", m["product_id"])
+	}
+	if m["quantity"] != 1.0 {
+		t.Errorf("Expected quantity to be '1'. Got '%v'", m["quantity"])
+	}
+}
+
 func executeRequest(req *http.Request) *httptest.ResponseRecorder {
 	rr := httptest.NewRecorder()
 	a.Router.ServeHTTP(rr, req)
