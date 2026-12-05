@@ -17,7 +17,7 @@ import (
 var a backend.App
 
 const tableProductCreationQuery = `CREATE TABLE IF NOT EXISTS products(
-    id INT NOT NULL PRIMARY KEY AUTOINCREMENT, 
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     productCode VARCHAR(25) NOT NULL,
     name VARCHAR(256) NOT NULL,
     inventory INT NOT NULL,
@@ -26,13 +26,13 @@ const tableProductCreationQuery = `CREATE TABLE IF NOT EXISTS products(
     )`
 
 const tableOrderCreationQuery = `CREATE TABLE IF NOT EXISTS orders(
-    id INT NOT NULL PRIMARY KEY AUTOINCREMENT,
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     customerName VARCHAR(50) NOT NULL,
     total INT NOT NULL,
     status varchar(25) NOT NULL
 )`
 const tableOrderItemCreationQuery = `CREATE TABLE IF NOT EXISTS order_items(
-    order_id INT NOT NULL PRIMARY KEY,
+    order_id INT NOT NULL,
     product_id INT NOT NULL,
     quantity INT NOT NULL,
     FOREIGN KEY (order_id) references orders(id),
@@ -173,7 +173,7 @@ func TestGetNonExistentOrder(t *testing.T) {
 func TestCreateOrder(t *testing.T) {
 	clearOrderTable()
 
-	payload := []byte(`{"CustomerName":"CustomerTest", "total":1, "status":"testing"}`)
+	payload := []byte(`{"customerName":"CustomerTest", "total":1, "status":"testing"}`)
 
 	req, _ := http.NewRequest("POST", "/orders", bytes.NewBuffer(payload))
 	response := executeRequest(req)
@@ -225,15 +225,21 @@ func TestCreateOrderItem(t *testing.T) {
 	addProducts(1)
 	addOrders(1)
 
-	payload := []byte(`{"group_id":1, "product_id":1, "quantity":1}`)
+	payload := []byte(`[{"order_id":1, "product_id":1, "quantity":1}]`)
 
-	req, _ := http.NewRequest("POST", "/ordersitems", bytes.NewBuffer(payload))
+	req, _ := http.NewRequest("POST", "/orderitems", bytes.NewBuffer(payload))
 	response := executeRequest(req)
 
 	checkResponseCode(t, http.StatusOK, response.Code)
 
-	var m map[string]interface{}
-	json.Unmarshal(response.Body.Bytes(), &m)
+	var items []map[string]interface{}
+	if err := json.Unmarshal(response.Body.Bytes(), &items); err != nil {
+		t.Fatalf("Could not decode order items response: %v; body: %s", err, response.Body.String())
+	}
+	if len(items) != 1 {
+		t.Fatalf("Expected one order item. Got %d", len(items))
+	}
+	m := items[0]
 
 	if m["order_id"] != 1.0 {
 		t.Errorf("Expected order_id to be '1'. Got '%v'", m["order_id"])

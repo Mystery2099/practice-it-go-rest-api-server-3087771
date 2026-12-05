@@ -37,12 +37,12 @@ func (a *App) Initialize() {
 func (a *App) initializeRoutes() {
 	a.Router.HandleFunc("/products", a.allProducts).Methods("GET")
 	a.Router.HandleFunc("/product/{id}", a.fetchProduct).Methods("GET")
-	a.Router.HandleFunc("/product/", a.newProducts).Methods("POST")
+	a.Router.HandleFunc("/products", a.newProducts).Methods("POST")
 
 	a.Router.HandleFunc("/orders", a.allOrders).Methods("GET")
 	a.Router.HandleFunc("/order/{id}", a.fetchOrder).Methods("GET")
-	a.Router.HandleFunc("/orders/", a.newOrder).Methods("POST")
-	a.Router.HandleFunc("/orderitems/", a.newOrderItems).Methods("POST")
+	a.Router.HandleFunc("/orders", a.newOrder).Methods("POST")
+	a.Router.HandleFunc("/orderitems", a.newOrderItems).Methods("POST")
 }
 
 func (a *App) allProducts(w http.ResponseWriter, r *http.Request) {
