@@ -7,12 +7,37 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"testing"
 
 	"example.com/backend"
 )
 
 var a backend.App
+
+const tableProductCreationQuery = `CREATE TABLE IF NOT EXISTS products(
+    id INT NOT NULL PRIMARY KEY AUTOINCREMENT, 
+    productCode VARCHAR(25) NOT NULL,
+    name VARCHAR(256) NOT NULL,
+    inventory INT NOT NULL,
+    price int not null,
+    status varchar(64) not null
+    )`
+
+const tableOrderCreationQuery = `CREATE TABLE IF NOT EXISTS orders(
+    id INT NOT NULL PRIMARY KEY AUTOINCREMENT,
+    customerName VARCHAR(50) NOT NULL,
+    total INT NOT NULL,
+    status varchar(25) NOT NULL
+)`
+const tableOrderItemCreationQuery = `CREATE TABLE IF NOT EXISTS orders_items(
+    order_id INT NOT NULL PRIMARY KEY,
+    product_id INT NOT NULL,
+    quantity INT NOT NULL
+    FOREIGN KEY (order_id) references orders(id),
+    FOREIGN KEY (product_id) references products(id),
+    PRIMARY KEY (order_id, product_id)
+)`
 
 func TestMain(m *testing.M) {
 	a = backend.App{}
@@ -21,7 +46,18 @@ func TestMain(m *testing.M) {
 	code := m.Run()
 
 	clearProductTable()
+	clearOrderTable()
+	clearOrderItemTable()
 	os.Exit(code)
+}
+
+func clearOrderItemTable() {
+	a.Db.Exec("DELETE FROM order_items")
+}
+
+func clearOrderTable() {
+	a.Db.Exec("DELETE FROM orders")
+	a.Db.Exec("DELETE FROM sqlite_sequence WHERE name = 'orders'")
 }
 
 func clearProductTable() {
@@ -30,15 +66,14 @@ func clearProductTable() {
 }
 
 func ensureTableExists() {
-	const tableProductCreationQuery = `CREATE TABLE IF NOT EXISTS products(
-    id INT NOT NULL PRIMARY KEY AUTOINCREMENT, 
-    productCode VARCHAR(25) NOT NULL,
-    name VARCHAR(256) NOT NULL,
-    inventory INT NOT NULL,
-    price int not null,
-    status varchar(64) not null
-    )`
+
 	if _, err := a.Db.Exec(tableProductCreationQuery); err != nil {
+		log.Fatal(err)
+	}
+	if _, err := a.Db.Exec(tableOrderCreationQuery); err != nil {
+		log.Fatal(err)
+	}
+	if _, err := a.Db.Exec(tableOrderItemCreationQuery); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -92,6 +127,34 @@ func TestCreateProduct(t *testing.T) {
 		t.Errorf("Expected id to be '1'. Got '%v'", m["id"])
 	}
 }
+
+func TestGetProduct(t *testing.T) {
+	clearProductTable()
+	addProducts(1)
+
+	req, _ := http.NewRequest("GET", "/product/1", nil)
+	response := executeRequest(req)
+
+	checkResponseCode(t, http.StatusOK, response.Code)
+
+}
+
+func addProducts(count int) {
+	if count < 1 {
+		count = 1
+	}
+	for i := 0; i < count; i++ {
+		a.Db.Exec(
+			"insert into products(productCode, name, inventory, price, status) values(?, ?, ?, ?, ?)",
+			"ABC123"+strconv.Itoa(i),
+			"Product"+strconv.Itoa(i),
+			i,
+			i,
+			"test"+strconv.Itoa(i),
+		)
+	}
+}
+
 func executeRequest(req *http.Request) *httptest.ResponseRecorder {
 	rr := httptest.NewRecorder()
 	a.Router.ServeHTTP(rr, req)
